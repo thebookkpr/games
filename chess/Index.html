@@ -2,11 +2,15 @@
 <!--
   PROJECT: Chess: Learn While You Play
   FILE: index.html
-  VERSION: 1.0.0
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/
   NOTES: Markup only. Styles live in /css, scripts live in /js.
          CSS load order: variables, base, menu, board, guide, effects, layout.
+         Offline support: js/offline.js registers sw.js (in this folder).
+  VERSION HISTORY:
+    1.0.0  First release as a website.
+    1.1.0  Added js/offline.js so the game can play without a connection.
 -->
 <html lang="en">
 <head>
@@ -137,5 +141,6 @@
 <script src="js/rules-data.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/app.js"></script>
+<script src="js/offline.js"></script>
 </body>
 </html>
