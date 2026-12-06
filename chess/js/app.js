@@ -1,13 +1,31 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/app.js
-  VERSION: 1.0.0
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/app.js
+  ALSO LIVE: https://games-86ce.netlify.app/chess/js/app.js
   NOTES: Game state, board squares, screens and menus, board play,
          button wiring, full screen, guide click handlers, and startup.
-         Loads last because it uses every other file.
-         Load order: engine, guide, pieces-data, rules-data, coach, app.
+         Loads last (before offline.js) because it uses every other file.
+         Talks to the new systems only through their calls:
+           Coach.onMove, Coach.welcome, Coach.undone   (coach-core.js)
+           Notify.alert                                (notifications.js)
+           Stats.onMove, gameOver, undoEnd, newGame    (stats.js)
+           Recognition.onMove, truncate, newGame       (recognition.js)
+         Achievement checks happen inside Coach.onMove, not here.
+         The old coach.js is retired: its toasts, achievements and move
+         rules now live in notifications.js, achievements/ and coach/.
+         Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
+  VERSION HISTORY:
+    1.0.0  First release as a website.
+    1.1.0  Wired to the new systems: Coach, Notify, Stats, Recognition.
+           doMove, render, reset, undo and full screen updated.
 */
 
 /* ---------- State ---------- */
@@ -52,11 +70,14 @@ function render(){
   LM=legal(cur);
   const ch=inCheck(cur),last=hist.length?hist[hist.length-1].m:null,
         tg=sel!==null?LM.filter(m=>m.f===sel):[],n=cname(cur.t);
-  let msg;over=true;
-  if(!LM.length)msg=ch?`Checkmate. ${cur.t==='w'?'Black':'White'} wins.`:'Stalemate. The game is a draw.';
+  let msg,result='draw';over=true;   /* [1.1.0] result: 'w', 'b' or 'draw' */
+  if(!LM.length){
+    msg=ch?`Checkmate. ${cur.t==='w'?'Black':'White'} wins.`:'Stalemate. The game is a draw.';
+    if(ch)result=opp(cur.t)}   /* [1.1.0] */
   else if(cur.hm>=100)msg='Draw by the 50-move rule.';
   else if(insuff(cur))msg='Draw. Neither side has enough material to mate.';
   else{over=false;msg=thinking?'Computer is thinking…':n+' to move'+(ch?'. You are in check.':'')}
+  if(over)Stats.gameOver(result,cpuColor());   /* [1.1.0] counts once per game */
   const st=$('gameStatus');st.textContent=msg;st.className=over?'over':'';
   const ksq=ch?cur.b.indexOf(cur.t+'K'):-1;
   for(let i=0;i<64;i++){
@@ -108,7 +129,10 @@ function doMove(m){
   const t=san(cur,m,LM),h={s:cur,m,t};
   hist.push(h);
   cur=apply(cur,m);sel=null;
-  onMove(h);
+  const human=h.s.t!==cpuColor();            /* [1.1.0] */
+  Coach.onMove(h);                           /* [1.1.0] achievements + coach */
+  Stats.onMove(h,human);                     /* [1.1.0] */
+  Recognition.onMove(h,cur,human,hist);      /* [1.1.0] openings + tactics */
   render();maybeCpu()}
 
 function maybeCpu(){
@@ -123,7 +147,8 @@ function reset(){
   cur=start();hist=[];sel=null;info=null;pendingPromo=null;thinking=false;
   $('promo').classList.remove('on');
   flipped=cpuColor()==='w';
-  welcomeCoach();
+  Stats.newGame();Recognition.newGame();     /* [1.1.0] */
+  Coach.welcome();                           /* [1.1.0] */
   render();maybeCpu()}
 
 /* ---------- Button wiring ---------- */
@@ -144,10 +169,12 @@ $('flipBoard').onclick=()=>{closeMenu();flipped=!flipped;render()};
 $('undoMove').onclick=()=>{
   closeMenu();
   if(thinking||!hist.length)return;
+  Stats.undoEnd();                           /* [1.1.0] take back a counted result */
   pendingPromo=null;$('promo').classList.remove('on');
   cur=hist.pop().s;
   if(cpuColor()&&cpuTurn()&&hist.length)cur=hist.pop().s;
-  sel=null;setCoach('Move undone','Try a different idea. Ask what your opponent threatens before you choose.');render();maybeCpu()};
+  Recognition.truncate(hist);                /* [1.1.0] */
+  sel=null;Coach.undone();render();maybeCpu()};   /* [1.1.0] */
 $('openSettings').onclick=()=>{closeMenu();$('settingsDialog').showModal()};
 $('returnMainMenu').onclick=()=>show('mainMenu');
 $('opponent').onchange=()=>reset();
@@ -163,7 +190,7 @@ fsBtn.onclick=()=>{
   if(!document.body.classList.contains('fs')){
     setFs(true);
     const req=root.requestFullscreen||root.webkitRequestFullscreen;
-    const blocked=()=>toast({icon:'\u2139\uFE0F',title:'Full screen is limited here',msg:'This view cannot hide the status bar. Open the page in your phone browser for true full screen.'});
+    const blocked=()=>Notify.alert({icon:'\u2139\uFE0F',title:'Full screen is limited here',msg:'This view cannot hide the status bar. Open the page in your phone browser for true full screen.'});   /* [1.1.0] */
     if(req)try{Promise.resolve(req.call(root)).catch(blocked)}catch(e){blocked()}else blocked();
   }else{
     setFs(false);
