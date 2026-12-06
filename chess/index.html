@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!--
+  PROJECT: Chess: Learn While You Play
+  FILE: index.html
+  VERSION: 1.2.0
+  PART: 1 of 1
+  LOCATION: https://thebookkpr.github.io/games/chess/
+  ALSO LIVE: https://games-86ce.netlify.app/chess/
+  NOTES: Markup only. Styles live in /css, scripts live in /js.
+         CSS load order: variables, base, menu, board, guide, effects, layout.
+         Script load order is listed in the SCRIPTS block below. The order
+         matters: each file may use only the files above it at load time.
+         Offline support: js/offline.js registers sw.js (in this folder).
+  VERSION HISTORY:
+    1.0.0  First release as a website.
+    1.1.0  Added js/offline.js so the game can play without a connection.
+    1.2.0  Scripts reorganized into feature folders (systems, achievements,
+           engine, guide, data, analysis, coach). js/coach.js retired.
+           Added storage, notifications, achievements, stats, openings,
+           tactics, recognition, lessons and the coach modules.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c2333">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chess">
+<title>Chess: Learn While You Play</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+
+<!-- STYLES (order matters) -->
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/guide.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<section id="mainMenu">
+  <div class="menu-card">
+    <h1>Chess</h1>
+    <p>Learn While You Play</p>
+    <button class="btn primary" id="playBtn">Play Game</button>
+    <button class="btn primary" id="guideBtn">Chess Guide</button>
+    <button class="btn primary" id="settingsBtn">Settings</button>
+    <button class="btn primary" id="aboutBtn">About</button>
+  </div>
+</section>
+
+<!-- GAME SCREEN -->
+<section id="gameScreen" hidden>
+  <header id="topBar">
+    <button id="menuToggle" aria-expanded="false">&#9776; Menu</button>
+    <div id="gameStatus" role="status" aria-live="polite"></div>
+  </header>
+
+  <main id="gameLayout">
+    <section id="boardArea">
+      <div id="board" role="grid" aria-label="Chess board"><div id="promo"><div></div></div></div>
+    </section>
+
+    <button id="pieceSummary" type="button"></button>
+
+    <section id="coach" aria-live="polite">
+      <div class="coachLabel">Chess Coach</div>
+      <b id="coachTitle"></b>
+      <p id="coachMsg"></p>
+    </section>
+
+    <button id="guideToggle" aria-expanded="false">Guide &#9660;</button>
+
+    <aside id="guidePanel">
+      <div class="guideTabs">
+        <button class="tab active" data-tab="pieces">Pieces</button>
+        <button class="tab" data-tab="rules">Rules</button>
+        <button class="tab" data-tab="moves">Moves</button>
+      </div>
+      <nav id="pieceList"></nav>
+      <article id="guideContent"></article>
+      <section id="moveHistory" hidden></section>
+    </aside>
+  </main>
+
+  <div id="menuBackdrop"></div>
+  <aside id="gameMenu" aria-label="Game menu">
+    <h2>Game Menu</h2>
+    <button class="btn" id="newGame">New Game</button>
+    <button class="btn" id="undoMove">Undo Move</button>
+    <button class="btn" id="flipBoard">Flip Board</button>
+    <button class="btn" id="openSettings">Settings</button>
+    <button class="btn" id="fullscreen">Full Screen</button>
+    <button class="btn" id="returnMainMenu">Return To Main Menu</button>
+  </aside>
+</section>
+
+<!-- GUIDE-ONLY SCREEN (from main menu) -->
+<section id="guideScreen" hidden>
+  <header>
+    <button class="btn" id="guideBack">&larr; Back</button>
+    <h1>Chess Guide</h1>
+  </header>
+  <div id="guideSlot"></div>
+</section>
+
+<!-- SETTINGS -->
+<dialog id="settingsDialog">
+  <h2>Settings</h2>
+  <label>Opponent
+    <select id="opponent">
+      <option value="2p">Human vs Human</option>
+      <option value="w">Computer (you play White)</option>
+      <option value="b" selected>Computer (you play Black)</option>
+    </select>
+  </label>
+  <small>Changing the opponent starts a new game.</small>
+  <label>Difficulty
+    <select id="difficulty">
+      <option value="1" selected>Easy</option>
+      <option value="2">Medium</option>
+      <option value="3">Hard</option>
+    </select>
+  </label>
+  <button class="btn" id="closeSettings">Close</button>
+</dialog>
+
+<!-- ABOUT -->
+<dialog id="aboutDialog">
+  <h2>About</h2>
+  <p>Learn chess while playing chess. The guide stays beside the board so you can read about any piece or rule without leaving your game.</p>
+  <button class="btn" id="closeAbout">Close</button>
+</dialog>
+
+<div id="toasts"></div>
+
+<!-- SCRIPTS (order matters) -->
+
+<!-- Systems and achievements -->
+<script src="js/systems/storage.js"></script>
+<script src="js/systems/notifications.js"></script>
+<script src="js/achievements/achievements-data.js"></script>
+<script src="js/achievements/achievements.js"></script>
+<script src="js/systems/stats.js"></script>
+
+<!-- Engine -->
+<script src="js/engine/engine.js"></script>
+<script src="js/engine/ai.js"></script>
+
+<!-- Guide (guide.js before its data: rules-data builds pages at load) -->
+<script src="js/guide/guide.js"></script>
+<script src="js/guide/data/pieces-data.js"></script>
+<script src="js/guide/data/rules-data.js"></script>
+
+<!-- Analysis -->
+<script src="js/data/openings-data.js"></script>
+<script src="js/data/tactics-data.js"></script>
+<script src="js/analysis/openings.js"></script>
+<script src="js/analysis/tactics.js"></script>
+<script src="js/analysis/recognition.js"></script>
+<script src="js/analysis/lessons.js"></script>
+
+<!-- Coach (coach-core first: the others register with it at load) -->
+<script src="js/coach/coach-core.js"></script>
+<script src="js/coach/coach-messages.js"></script>
+<script src="js/coach/coach-data.js"></script>
+<script src="js/coach/coach-events.js"></script>
+<script src="js/coach/coach-openings.js"></script>
+<script src="js/coach/coach-tactics.js"></script>
+
+<!-- App (last, then offline) -->
+<script src="js/app.js"></script>
+<script src="js/offline.js"></script>
+</body>
+</html>
