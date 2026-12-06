@@ -2,15 +2,22 @@
 <!--
   PROJECT: Chess: Learn While You Play
   FILE: index.html
-  VERSION: 1.1.0
+  VERSION: 1.2.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/
+  ALSO LIVE: https://games-86ce.netlify.app/chess/
   NOTES: Markup only. Styles live in /css, scripts live in /js.
          CSS load order: variables, base, menu, board, guide, effects, layout.
+         Script load order is listed in the SCRIPTS block below. The order
+         matters: each file may use only the files above it at load time.
          Offline support: js/offline.js registers sw.js (in this folder).
   VERSION HISTORY:
     1.0.0  First release as a website.
     1.1.0  Added js/offline.js so the game can play without a connection.
+    1.2.0  Scripts reorganized into feature folders (systems, achievements,
+           engine, guide, data, analysis, coach). js/coach.js retired.
+           Added storage, notifications, achievements, stats, openings,
+           tactics, recognition, lessons and the coach modules.
 -->
 <html lang="en">
 <head>
@@ -135,11 +142,40 @@
 <div id="toasts"></div>
 
 <!-- SCRIPTS (order matters) -->
-<script src="js/engine.js"></script>
-<script src="js/guide.js"></script>
-<script src="js/pieces-data.js"></script>
-<script src="js/rules-data.js"></script>
-<script src="js/coach.js"></script>
+
+<!-- Systems and achievements -->
+<script src="js/systems/storage.js"></script>
+<script src="js/systems/notifications.js"></script>
+<script src="js/achievements/achievements-data.js"></script>
+<script src="js/achievements/achievements.js"></script>
+<script src="js/systems/stats.js"></script>
+
+<!-- Engine -->
+<script src="js/engine/engine.js"></script>
+<script src="js/engine/ai.js"></script>
+
+<!-- Guide (guide.js before its data: rules-data builds pages at load) -->
+<script src="js/guide/guide.js"></script>
+<script src="js/guide/data/pieces-data.js"></script>
+<script src="js/guide/data/rules-data.js"></script>
+
+<!-- Analysis -->
+<script src="js/data/openings-data.js"></script>
+<script src="js/data/tactics-data.js"></script>
+<script src="js/analysis/openings.js"></script>
+<script src="js/analysis/tactics.js"></script>
+<script src="js/analysis/recognition.js"></script>
+<script src="js/analysis/lessons.js"></script>
+
+<!-- Coach (coach-core first: the others register with it at load) -->
+<script src="js/coach/coach-core.js"></script>
+<script src="js/coach/coach-messages.js"></script>
+<script src="js/coach/coach-data.js"></script>
+<script src="js/coach/coach-events.js"></script>
+<script src="js/coach/coach-openings.js"></script>
+<script src="js/coach/coach-tactics.js"></script>
+
+<!-- App (last, then offline) -->
 <script src="js/app.js"></script>
 <script src="js/offline.js"></script>
 </body>
