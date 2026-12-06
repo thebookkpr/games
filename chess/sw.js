@@ -1,24 +1,37 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.0.0
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
+  ALSO LIVE: https://games-86ce.netlify.app/chess/sw.js
   NOTES: Offline support. Saves every game file on first visit,
          then serves them from the device when there is no network.
          Must stay in the chess root folder so it covers the whole game.
          To push an update to players, change CACHE (for example
-         chess-v1.0.1) whenever any other file changes.
+         chess-v1.1.1) whenever any other file changes.
+         When a file is added, moved or removed, update FILES to match.
+         A wrong path does not stop the install, but that file will not
+         work offline.
   VERSION HISTORY:
     1.0.0  First release: precache, cache-first, offline fallback.
+    1.0.1  Added icons/icon-512.png to the precache list.
+           CACHE bumped to chess-v1.0.1.
+    1.1.0  Scripts moved into feature folders and new modules added
+           (systems, achievements, engine, guide, data, analysis, coach).
+           Old js/coach.js, engine.js, guide.js, pieces-data.js and
+           rules-data.js removed from the list.
+           CACHE bumped to chess-v1.1.0.
 */
 
-const CACHE='chess-v1.0.0';
+const CACHE='chess-v1.1.0';
 
 const FILES=[
   './',
   'index.html',
   'manifest.webmanifest',
+
+  /* Styles */
   'css/variables.css',
   'css/base.css',
   'css/menu.css',
@@ -26,14 +39,46 @@ const FILES=[
   'css/guide.css',
   'css/effects.css',
   'css/layout.css',
-  'js/engine.js',
-  'js/guide.js',
-  'js/pieces-data.js',
-  'js/rules-data.js',
-  'js/coach.js',
+
+  /* Systems and achievements */
+  'js/systems/storage.js',
+  'js/systems/notifications.js',
+  'js/systems/stats.js',
+  'js/achievements/achievements-data.js',
+  'js/achievements/achievements.js',
+
+  /* Engine */
+  'js/engine/engine.js',
+  'js/engine/ai.js',
+
+  /* Guide */
+  'js/guide/guide.js',
+  'js/guide/data/pieces-data.js',
+  'js/guide/data/rules-data.js',
+
+  /* Analysis and its data */
+  'js/data/openings-data.js',
+  'js/data/tactics-data.js',
+  'js/analysis/openings.js',
+  'js/analysis/tactics.js',
+  'js/analysis/recognition.js',
+  'js/analysis/lessons.js',
+
+  /* Coach */
+  'js/coach/coach-core.js',
+  'js/coach/coach-messages.js',
+  'js/coach/coach-data.js',
+  'js/coach/coach-events.js',
+  'js/coach/coach-openings.js',
+  'js/coach/coach-tactics.js',
+
+  /* App and offline */
   'js/app.js',
   'js/offline.js',
-  'icons/icon-192.png'
+
+  /* Icons */
+  'icons/icon-192.png',
+  'icons/icon-512.png'
 ];
 
 /* ---------- Install: save every file (a missing file will not block the rest) ---------- */
