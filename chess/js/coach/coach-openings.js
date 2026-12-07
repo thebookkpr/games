@@ -8,7 +8,7 @@
   NOTES: Coach side of opening recognition. A thin handler: it asks the
          analysis layer which opening is on the board and announces it once.
          It does not know any opening itself.
-         Contract with analysis/openings.js (to be written):
+         Contract with analysis/openings.js: (to be written):
            Openings.identify(hist) -> {key, name, idea} or null
              hist  the move history array from app.js
              key   short id, such as 'italian'
@@ -23,8 +23,8 @@
            - If analysis/openings.js is not loaded, it does nothing.
          Registered to be asked just before the quiet-move handlers, so a
          plain "Bishop Development" message does not hide the opening name.
-         (This position takes effect once coach-core.js supports the optional
-         third argument of Coach.register. Until then it is asked last.)
+         (iIt gets that position through the third argument of Coach.register,
+         which coach-core.js 1.1.0 supports.)
          Wording: CoachMessages.opening(name,idea) if it exists, otherwise
          the built-in text below.
          Needs at load time: Coach (coach-core.js).
