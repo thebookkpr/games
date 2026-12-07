@@ -6,7 +6,8 @@
   LOCATION: https://thebookkpr.github.io/games/chess/css/guide.css
   NOTES: Piece summary strip, guide panel, tabs, lesson text, mini boards,
          move history, and the guide-only screen.
-         Load order: variables, base, menu, board, guide, effects, layout.
+                  Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
 */
 
 /* ---------- Piece summary strip ---------- */
