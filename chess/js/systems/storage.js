@@ -13,7 +13,12 @@
          current session and the game keeps working.
          Needs nothing from other files, so it loads first.
          Planned users: settings, stats, achievements, progression, unlocks.
-         Load order: storage, engine, guide, pieces-data, rules-data, coach, app, offline.
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: save, load, remove, reset, has, keys.
 */
