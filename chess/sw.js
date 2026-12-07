@@ -1,7 +1,7 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.1.0
+  VERSION: 1.1.1
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
   ALSO LIVE: https://games-86ce.netlify.app/chess/sw.js
@@ -9,7 +9,7 @@
          then serves them from the device when there is no network.
          Must stay in the chess root folder so it covers the whole game.
          To push an update to players, change CACHE (for example
-         chess-v1.1.1) whenever any other file changes.
+         chess-v1.1.2) whenever any other file changes.
          When a file is added, moved or removed, update FILES to match.
          A wrong path does not stop the install, but that file will not
          work offline.
@@ -22,9 +22,12 @@
            Old js/coach.js, engine.js, guide.js, pieces-data.js and
            rules-data.js removed from the list.
            CACHE bumped to chess-v1.1.0.
+    1.1.1  Styles split by feature: css/effects.css replaced by coach.css,
+           achievements.css and toast.css, and css/modal.css added.
+           CACHE bumped to chess-v1.1.1.
 */
 
-const CACHE='chess-v1.1.0';
+const CACHE='chess-v1.1.1';
 
 const FILES=[
   './',
@@ -37,7 +40,10 @@ const FILES=[
   'css/menu.css',
   'css/board.css',
   'css/guide.css',
-  'css/effects.css',
+  'css/coach.css',
+  'css/achievements.css',
+  'css/toast.css',
+  'css/modal.css',
   'css/layout.css',
 
   /* Systems and achievements */
