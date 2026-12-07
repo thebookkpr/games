@@ -21,11 +21,12 @@
            - Order in this list does not matter.
          To add an opening: add one entry. No other file needs to change.
          Needs nothing from other files.
-         Load order: storage, notifications, achievements-data, achievements,
-                     stats, engine, guide, pieces-data, rules-data,
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
                      recognition, lessons, coach-core, coach-messages,
-                     coach-events, coach-openings, coach-tactics, app, offline.
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: 15 openings, including the four in the spec
            (Italian Game, Ruy Lopez, French Defense, Sicilian Defense).
