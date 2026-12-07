@@ -6,7 +6,8 @@
   LOCATION: https://thebookkpr.github.io/games/chess/css/layout.css
   NOTES: Landscape layout, portrait layout, and full-screen mode.
          Load this file last: it overrides rules from the other files.
-         Load order: variables, base, menu, board, guide, effects, layout.
+                  Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
 */
 
 /* ---------- Landscape: board left, guide right, slide-out menu ---------- */
