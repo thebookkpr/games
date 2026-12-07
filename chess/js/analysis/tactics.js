@@ -30,8 +30,8 @@
          A target is worth attacking if it is the king, is worth more than
          the attacker, or is unprotected. Pawns do not count as targets for
          discovered attacks.
-         Idea text can be replaced by a TACTICS object (tactics-data.js, to be
-         written): one sentence per key. The keys are 'double-check',
+                  Idea text can be replaced by a TACTICS object (tactics-data.js):
+         one sentence per key. The keys are 'double-check',
          'discovered', 'fork', 'skewer', 'pin-absolute' and 'pin-relative'.
          Without it, the built-in text below is used.
          Needs when called: engine.js constants and functions
