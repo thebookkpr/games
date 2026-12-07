@@ -5,7 +5,8 @@
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/css/base.css
   NOTES: Reset, page defaults, shared buttons, shared piece glyphs.
-         Load order: variables, base, menu, board, guide, effects, layout.
+                  Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
 */
 
 *{box-sizing:border-box}
