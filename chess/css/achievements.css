@@ -1,0 +1,24 @@
+/*
+  PROJECT: Chess: Learn While You Play
+  FILE: css/achievements.css
+  VERSION: 1.0.0
+  PART: 1 of 1
+  LOCATION: https://thebookkpr.github.io/games/chess/css/achievements.css
+  ALSO LIVE: https://games-86ce.netlify.app/chess/css/achievements.css
+  NOTES: Styling for achievements. For now this is the gold border on
+         achievement toasts. notifications.js adds the class "achievement"
+         to every toast sent by Notify.toast, so achievement toasts are
+         picked out here and system alerts are not.
+         The base toast shape and animation are in toast.css.
+         Load order does not matter between this file and toast.css,
+         because ".toast.achievement" is more specific than ".toast".
+         Future home for the achievement collection screen and the
+         progression badges.
+         Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
+  VERSION HISTORY:
+    1.0.0  First release: gold border moved here from effects.css.
+*/
+
+/* ---------- Achievement toast ---------- */
+.toast.achievement{border-color:var(--gold)}
