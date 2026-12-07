@@ -37,11 +37,12 @@
          If openings.js or tactics.js is missing, that part is skipped.
          A detector error is caught, so the game keeps running.
          Needs when called: Openings (openings.js), Tactics (tactics.js).
-         Load order: storage, notifications, achievements-data, achievements,
-                     stats, engine, guide, pieces-data, rules-data,
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, coach-core, coach-messages, coach-events,
-                     coach-openings, coach-tactics, app, offline.
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: per-move recognition, game record, event, summary.
 */
