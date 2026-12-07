@@ -21,11 +21,12 @@
          Without this file, analysis/tactics.js uses the same text built in,
          so the game works either way.
          Needs nothing from other files.
-         Load order: storage, notifications, achievements-data, achievements,
-                     stats, engine, guide, pieces-data, rules-data,
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
                      recognition, lessons, coach-core, coach-messages,
-                     coach-events, coach-openings, coach-tactics, app, offline.
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: five tactic texts (fork left to the detector).
 */
