@@ -6,7 +6,8 @@
   LOCATION: https://thebookkpr.github.io/games/chess/css/board.css
   NOTES: Game screen, top bar, status line, board, squares, highlights,
          coordinates, promotion picker.
-         Load order: variables, base, menu, board, guide, effects, layout.
+                  Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
 */
 
 /* ---------- Game screen ---------- */
