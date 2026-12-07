@@ -1,0 +1,45 @@
+/*
+  PROJECT: Chess: Learn While You Play
+  FILE: css/toast.css
+  VERSION: 1.0.0
+  PART: 1 of 1
+  LOCATION: https://thebookkpr.github.io/games/chess/css/toast.css
+  ALSO LIVE: https://games-86ce.netlify.app/chess/css/toast.css
+  NOTES: The toast box that Notify.toast and Notify.alert fill (#toasts),
+         the shared toast shape, its entrance and fade animations, and the
+         plain "system" look used by Notify.alert.
+         notifications.js gives every toast two classes:
+           .toast.achievement   styled in achievements.css (gold border)
+           .toast.system        styled here (neutral border)
+         The base .toast here has a neutral border, so achievements.css must
+         be loaded as well, or achievement toasts lose their gold border.
+         Portrait positioning of #toasts is in layout.css.
+         Each toast lasts 5 seconds. The animation length must match
+         SHOW_MS in notifications.js.
+         Moved here from effects.css, which is retired once achievements.css
+         and modal.css exist.
+         Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
+  VERSION HISTORY:
+    1.0.0  First release: toast box and animations moved out of effects.css.
+           Gold border moved to achievements.css. Added the system look.
+*/
+
+/* ---------- Toast box ---------- */
+#toasts{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(92vw,320px)}
+
+/* ---------- Toast ---------- */
+.toast{display:flex;gap:10px;align-items:center;background:#2e3858;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:toast 5s ease forwards}
+.toast .ti{font-size:26px;line-height:1}
+
+/* ---------- System alert (Notify.alert) ---------- */
+.toast.system{border-color:var(--mute)}
+
+/* ---------- Animations ---------- */
+@keyframes toast{0%{opacity:0;transform:translateY(14px)}7%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+@keyframes toastfade{0%,85%{opacity:1}100%{opacity:0}}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .toast{animation:toastfade 5s linear forwards}
+}
