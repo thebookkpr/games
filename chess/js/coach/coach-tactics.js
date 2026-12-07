@@ -8,7 +8,7 @@
   NOTES: Coach side of tactical recognition. A thin handler: it asks the
          analysis layer whether the move just played created a tactic and
          explains it. It does not detect anything itself.
-         Contract with analysis/tactics.js (to be written):
+         Contract with analysis/tactics.js: (to be written):
            Tactics.detect(h, after) -> {key, name, idea} or null
              h      the move history entry {s,m,t} just played
              after  the position after the move (cur in app.js)
@@ -26,8 +26,8 @@
            - If analysis/tactics.js is not loaded, it does nothing.
          Registered just before the 'check' handler, so a fork that gives
          check is taught as a fork. Mate, promotion and castling still win.
-         (This position takes effect once coach-core.js supports the optional
-         third argument of Coach.register. Until then it is asked last.)
+         (It gets that position through the third argument of Coach.register,
+         which coach-core.js 1.1.0 supports.)
          Wording: CoachMessages.tactic(name,idea,who) if it exists, otherwise
          the built-in text below. who is 'both', 'human' or 'cpu'.
          Needs at load time: Coach (coach-core.js).
