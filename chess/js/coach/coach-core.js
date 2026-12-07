@@ -1,7 +1,7 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/coach/coach-core.js
-  VERSION: 1.0.0
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/coach/coach-core.js
   ALSO LIVE: https://games-86ce.netlify.app/chess/js/coach/coach-core.js
@@ -9,26 +9,34 @@
          asks achievements first, then routes the move to the coach
          subsystems in order. The first one with something to say wins.
          Calls:
-           Coach.onMove(h)           handle one finished move (h = {s,m,t})
-           Coach.register(name,fn)   add a subsystem; fn(c) returns
-                                     [title,message] or null
-           Coach.say(title,msg)      show a coach message
-           Coach.welcome()           show the welcome message
-           Coach.undone()            show the move-undone message
-           Coach.handlers()          list of registered names (for testing)
-         Registration order is priority order, so subsystems must be loaded
-         in the order they should be asked.
+           Coach.onMove(h)                 handle one finished move (h = {s,m,t})
+           Coach.register(name,fn,before)  add a subsystem; fn(c) returns
+                                           [title,message] or null
+           Coach.say(title,msg)            show a coach message
+           Coach.welcome()                 show the welcome message
+           Coach.undone()                  show the move-undone message
+           Coach.handlers()                list of registered names, in the
+                                           order they are asked (for testing)
+         Registration order is priority order. By default a new handler goes
+         last. If "before" names a handler that is already registered, the
+         new one is placed just ahead of it instead. If that name is not
+         registered, the new handler goes last.
          Context object c: h, m, before, after, mover, cpu, human, piece,
            mate, chk, moveCount, name(color)
          This file never builds page elements. Messages go through Notify.
          Needs when called: Notify, Ach, cur, hist, cpuColor (app.js).
          Text: CoachMessages (coach-messages.js), with built-in fallbacks.
          Load order: storage, notifications, achievements-data, achievements,
-                     engine, guide, pieces-data, rules-data, coach-core,
-                     coach-messages, coach-events, coach-openings,
-                     coach-tactics, app, offline.
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: context, routing, welcome, undone, registry.
+    1.1.0  register() takes an optional "before" name, so openings and
+           tactics can be asked ahead of the quiet-move handlers.
+           Header load order updated.
 */
 
 /* ---------- Coach core ---------- */
@@ -49,8 +57,11 @@ const Coach=(()=>{
     const u=text('undone',['Move undone','Try a different idea. Ask what your opponent threatens before you choose.']);
     say(u[0],u[1])};
 
-  /* Subsystems add themselves here when their file loads. */
-  function register(name,fn){routes.push({name,fn})}
+  /* Subsystems add themselves here when their file loads.
+     Goes last, or just ahead of the handler named in "before". */
+  function register(name,fn,before){
+    const entry={name,fn},i=before?routes.findIndex(r=>r.name===before):-1;
+    if(i<0)routes.push(entry);else routes.splice(i,0,entry)}
   const handlers=()=>routes.map(r=>r.name);
 
   /* Everything a subsystem needs to know about the move just played. */
