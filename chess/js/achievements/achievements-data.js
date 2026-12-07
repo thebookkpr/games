@@ -18,8 +18,12 @@
          To add an achievement: add an entry here, then add its test to
          detect() in achievements.js.
          Needs nothing from other files.
-         Load order: storage, notifications, achievements-data, achievements,
-                     engine, guide, pieces-data, rules-data, coach, app, offline.
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: the seven achievements from coach.js ACH.
 */
