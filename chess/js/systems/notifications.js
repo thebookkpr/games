@@ -19,8 +19,12 @@
          Text is inserted as plain text, never as HTML.
          Page elements used: #toasts, #gameScreen, #coach, #coachTitle, #coachMsg.
          Needs nothing from other files at load time.
-         Load order: storage, notifications, engine, guide, pieces-data,
-                     rules-data, coach, app, offline.
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: toast queue, alerts, coach panel updates, clear.
 */
