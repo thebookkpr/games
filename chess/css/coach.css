@@ -1,0 +1,33 @@
+/*
+  PROJECT: Chess: Learn While You Play
+  FILE: css/coach.css
+  VERSION: 1.0.0
+  PART: 1 of 1
+  LOCATION: https://thebookkpr.github.io/games/chess/css/coach.css
+  ALSO LIVE: https://games-86ce.netlify.app/chess/css/coach.css
+  NOTES: Chess Coach panel, its title and message, and the pulse that plays
+         when the coach says something new (Notify.coach restarts it).
+         Portrait and landscape placement of the panel is in layout.css.
+         The reduced-motion fallback for the pulse is at the bottom.
+         Moved here from effects.css, which is retired once toast.css,
+         achievements.css and modal.css exist.
+         Load order: variables, base, menu, board, guide, coach,
+                     achievements, toast, modal, layout.
+  VERSION HISTORY:
+    1.0.0  First release: coach rules and pulse moved out of effects.css.
+*/
+
+/* ---------- Chess Coach ---------- */
+#coach{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:6px;padding:8px 12px;font-size:14px;line-height:1.4}
+.coachLabel{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#coachTitle{display:block;font-size:16px;color:var(--gold)}
+#coachMsg{margin:2px 0 0}
+
+/* ---------- Pulse ---------- */
+#coach.pulse{animation:pulse .9s ease}
+@keyframes pulse{0%{background:#34405f}100%{background:var(--panel)}}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  #coach.pulse{animation:none}
+}
