@@ -29,10 +29,12 @@
          the built-in text below.
          Needs at load time: Coach (coach-core.js).
          Needs when called: Openings (analysis/openings.js), hist (app.js).
-         Load order: storage, notifications, achievements-data, achievements,
-                     engine, guide, pieces-data, rules-data, coach-core,
-                     coach-messages, coach-events, coach-openings,
-                     coach-tactics, app, offline.
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: announce-once handler, ready for analysis/openings.js.
 */
