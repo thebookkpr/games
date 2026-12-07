@@ -21,8 +21,8 @@
          "middlegame" limit, endgame after that. The safety tips fit any stage.
          To add a tip: add one [title, message] pair to a list.
          Needs nothing from other files.
-         Load order: storage, notifications, achievements-data, achievements,
-                     stats, engine, guide, pieces-data, rules-data,
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
                      recognition, lessons, coach-core, coach-messages,
                      coach-data, coach-events, coach-openings, coach-tactics,
