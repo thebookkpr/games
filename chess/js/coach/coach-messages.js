@@ -13,10 +13,12 @@
          The functions take plain values and use nothing else, so this file
          needs nothing from other files and can be translated on its own.
          To change what the coach says, edit the text here.
-         Load order: storage, notifications, achievements-data, achievements,
-                     engine, guide, pieces-data, rules-data, coach-core,
-                     coach-messages, coach-events, coach-openings,
-                     coach-tactics, app, offline.
+                  Load order: storage, notifications, achievements-data, achievements,
+                     stats, engine, ai, guide, pieces-data, rules-data,
+                     openings-data, tactics-data, openings, tactics,
+                     recognition, lessons, coach-core, coach-messages,
+                     coach-data, coach-events, coach-openings, coach-tactics,
+                     app, offline.
   VERSION HISTORY:
     1.0.0  First release: all coach text from coach.js onMove, welcome, undo.
 */
