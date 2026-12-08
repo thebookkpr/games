@@ -1,10 +1,10 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/analysis/lessons.js
-  VERSION: 1.0.0
+  VERSION: 1.0.1
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/analysis/lessons.js
-  ALSO LIVE: https://games-86ce.netlify.app/chess/js/analysis/lessons.js
+  ALSO LIVE: https://games-gules-three.vercel.app/chess/js/analysis/lessons.js
   NOTES: Turns a finished game into lessons for the end-of-game summary.
          Each lesson links to a guide page, so the player can go straight
          from "what happened" to "how it works".
@@ -27,19 +27,23 @@
          player's own tactics, the opening played, then habits (no castling,
          early queen). A centre-control lesson fills in if nothing else
          applies. Each lesson appears once.
+         Recognition counts half-moves (one side's turn). Lesson text shows
+         the full move number, as the move history does.
          Lesson text is kept in this file for now. It can move to a data
          file later without changing the calls.
          Needs when called: nothing for review() and best().
                             open() needs gTab, gPiece, gRule, renderGuide,
                             setGuideOpen, guidePanel (app.js, guide.js).
-                  Load order: storage, notifications, achievements-data, achievements,
+         Load order: storage, notifications, achievements-data, achievements,
                      stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, lessons, coach-core, coach-messages,
-                     coach-data, coach-events, coach-openings, coach-tactics,
-                     app, offline.
+                     recognition, lessons, summary, coach-core,
+                     coach-messages, coach-data, coach-events,
+                     coach-openings, coach-tactics, app, offline.
   VERSION HISTORY:
     1.0.0  First release: review, best, open.
+    1.0.1  Tactic lessons show the full move number, not the half-move
+           count. Header updated.
 */
 
 /* ---------- Lessons ---------- */
@@ -52,9 +56,10 @@ const Lessons=(()=>{
 
   function tacticLesson(t,by){
     const g=TACTIC_GUIDE[t.key]||['rules','check'];
+    const n=Math.ceil(t.move/2);   /* [1.0.1] half-moves to move number */
     return by==='cpu'
-      ?L('tactic-cpu-'+t.key,'Learn from the '+t.name,`Your opponent used a ${t.name.toLowerCase()} on move ${t.move}. Before each move, ask which of your pieces could be attacked at once.`,g[0],g[1])
-      :L('tactic-you-'+t.key,'Your '+t.name,`You played a ${t.name.toLowerCase()} on move ${t.move}. Spotting these patterns is how games are won.`,g[0],g[1])}
+      ?L('tactic-cpu-'+t.key,'Learn from the '+t.name,`Your opponent used a ${t.name.toLowerCase()} on move ${n}. Before each move, ask which of your pieces could be attacked at once.`,g[0],g[1])
+      :L('tactic-you-'+t.key,'Your '+t.name,`You played a ${t.name.toLowerCase()} on move ${n}. Spotting these patterns is how games are won.`,g[0],g[1])}
 
   /* Lessons for the game, best first. */
   function review(ctx){
