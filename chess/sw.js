@@ -1,15 +1,15 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.1.1
+  VERSION: 1.2.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
-  ALSO LIVE: https://games-86ce.netlify.app/chess/sw.js
+  ALSO LIVE: https://games-gules-three.vercel.app/chess/sw.js
   NOTES: Offline support. Saves every game file on first visit,
          then serves them from the device when there is no network.
          Must stay in the chess root folder so it covers the whole game.
          To push an update to players, change CACHE (for example
-         chess-v1.1.2) whenever any other file changes.
+         chess-v1.2.1) whenever any other file changes.
          When a file is added, moved or removed, update FILES to match.
          A wrong path does not stop the install, but that file will not
          work offline.
@@ -25,9 +25,11 @@
     1.1.1  Styles split by feature: css/effects.css replaced by coach.css,
            achievements.css and toast.css, and css/modal.css added.
            CACHE bumped to chess-v1.1.1.
+    1.2.0  Added css/summary.css and js/systems/summary.js. Activate now
+           removes only older chess caches. CACHE bumped to chess-v1.2.0.
 */
 
-const CACHE='chess-v1.1.1';
+const CACHE='chess-v1.2.0';
 
 const FILES=[
   './',
@@ -44,12 +46,14 @@ const FILES=[
   'css/achievements.css',
   'css/toast.css',
   'css/modal.css',
+  'css/summary.css',
   'css/layout.css',
 
   /* Systems and achievements */
   'js/systems/storage.js',
   'js/systems/notifications.js',
   'js/systems/stats.js',
+  'js/systems/summary.js',
   'js/achievements/achievements-data.js',
   'js/achievements/achievements.js',
 
@@ -94,11 +98,13 @@ self.addEventListener('install',e=>{
       .then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{}))))
       .then(()=>self.skipWaiting()))});
 
-/* ---------- Activate: remove older saved versions ---------- */
+/* ---------- Activate: remove older saved chess versions ---------- */
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys
+        .filter(k=>k.startsWith('chess-')&&k!==CACHE)
+        .map(k=>caches.delete(k))))
       .then(()=>self.clients.claim()))});
 
 /* ---------- Fetch: saved copy first, network second ---------- */
