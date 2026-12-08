@@ -1,7 +1,7 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/analysis/lessons.js
-  VERSION: 1.0.1
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/analysis/lessons.js
   ALSO LIVE: https://games-gules-three.vercel.app/chess/js/analysis/lessons.js
@@ -21,16 +21,15 @@
            cpu      the computer's colour: 'w', 'b' or null (two players)
          A lesson: {key, title, msg, guide:{tab, id}}
            tab 'pieces' with id P N B R Q K, or tab 'rules' with id basics,
-           check, checkmate, castling, promotion, enpassant, draw,
-           stalemate, opening, endgames (the keys used in guide.js).
+           check, checkmate, queenmate, castling, promotion, enpassant,
+           draw, stalemate, opening, endgames (the keys in rules-data.js).
+         A checkmate lesson opens 'queenmate' if the last piece moved (or
+         promoted to) was a queen, otherwise 'checkmate'.
          Priority: how the game ended, tactics against the player, the
          player's own tactics, the opening played, then habits (no castling,
          early queen). A centre-control lesson fills in if nothing else
          applies. Each lesson appears once.
-         Recognition counts half-moves (one side's turn). Lesson text shows
-         the full move number, as the move history does.
-         Lesson text is kept in this file for now. It can move to a data
-         file later without changing the calls.
+         Recognition counts half-moves. Lesson text shows the move number.
          Needs when called: nothing for review() and best().
                             open() needs gTab, gPiece, gRule, renderGuide,
                             setGuideOpen, guidePanel (app.js, guide.js).
@@ -44,6 +43,7 @@
     1.0.0  First release: review, best, open.
     1.0.1  Tactic lessons show the full move number, not the half-move
            count. Header updated.
+    1.1.0  A queen checkmate links to the Queen Mate page.
 */
 
 /* ---------- Lessons ---------- */
@@ -56,10 +56,15 @@ const Lessons=(()=>{
 
   function tacticLesson(t,by){
     const g=TACTIC_GUIDE[t.key]||['rules','check'];
-    const n=Math.ceil(t.move/2);   /* [1.0.1] half-moves to move number */
+    const n=Math.ceil(t.move/2);
     return by==='cpu'
       ?L('tactic-cpu-'+t.key,'Learn from the '+t.name,`Your opponent used a ${t.name.toLowerCase()} on move ${n}. Before each move, ask which of your pieces could be attacked at once.`,g[0],g[1])
       :L('tactic-you-'+t.key,'Your '+t.name,`You played a ${t.name.toLowerCase()} on move ${n}. Spotting these patterns is how games are won.`,g[0],g[1])}
+
+  /* [1.1.0] Which checkmate page fits the final move? */
+  function matePage(hist){
+    const h=hist[hist.length-1];
+    return h&&(h.m.p||h.s.b[h.m.f][1])==='Q'?'queenmate':'checkmate'}
 
   /* Lessons for the game, best first. */
   function review(ctx){
@@ -71,8 +76,8 @@ const Lessons=(()=>{
     /* How it ended */
     if(end==='mate'){
       if(cpu&&result&&!mine.includes(result))
-        add(L('mate-loss','Learn from the Mate','Look back for the moment your king lost its escape squares. A pawn move in front of the king often gives it room.','rules','checkmate'));
-      else add(L('mate-win','Checkmate','The king was attacked with no escape. Replay the game: which pieces worked together to trap it?','rules','checkmate'))}
+        add(L('mate-loss','Learn from the Mate','Look back for the moment your king lost its escape squares. A pawn move in front of the king often gives it room.','rules',matePage(hist)));
+      else add(L('mate-win','Checkmate','The king was attacked with no escape. Replay the game: which pieces worked together to trap it?','rules',matePage(hist)))}
     else if(end==='stalemate')
       add(L('stalemate','Stalemate','The player to move had no legal move but was not in check, so nobody won. Before each move ask: does my opponent still have a legal move?','rules','stalemate'));
     else if(end==='fifty'||end==='insufficient')
