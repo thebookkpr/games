@@ -1,10 +1,10 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/app.js
-  VERSION: 1.1.0
+  VERSION: 1.2.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/app.js
-  ALSO LIVE: https://games-86ce.netlify.app/chess/js/app.js
+  ALSO LIVE: https://games-gules-three.vercel.app/chess/js/app.js
   NOTES: Game state, board squares, screens and menus, board play,
          button wiring, full screen, guide click handlers, and startup.
          Loads last (before offline.js) because it uses every other file.
@@ -13,19 +13,22 @@
            Notify.alert                                (notifications.js)
            Stats.onMove, gameOver, undoEnd, newGame    (stats.js)
            Recognition.onMove, truncate, newGame       (recognition.js)
+           Summary.show, close, newGame                (summary.js)
          Achievement checks happen inside Coach.onMove, not here.
          The old coach.js is retired: its toasts, achievements and move
          rules now live in notifications.js, achievements/ and coach/.
          Load order: storage, notifications, achievements-data, achievements,
                      stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, lessons, coach-core, coach-messages,
-                     coach-data, coach-events, coach-openings, coach-tactics,
-                     app, offline.
+                     recognition, lessons, summary, coach-core,
+                     coach-messages, coach-data, coach-events,
+                     coach-openings, coach-tactics, app, offline.
   VERSION HISTORY:
     1.0.0  First release as a website.
     1.1.0  Wired to the new systems: Coach, Notify, Stats, Recognition.
            doMove, render, reset, undo and full screen updated.
+    1.2.0  Wired to the end-of-game summary. render, show, reset and
+           undo updated.
 */
 
 /* ---------- State ---------- */
@@ -44,6 +47,8 @@ for(let i=0;i<64;i++){
 const cpuColor=()=>{const m=$('opponent').value;return m==='w'?'b':m==='b'?'w':null};
 const cpuTurn=()=>cpuColor()===cur.t;
 const cname=c=>c==='w'?'White':'Black';
+/* [1.2.0] the game still runs if summary.js is missing */
+const summary=fn=>{if(typeof Summary!=='undefined')fn(Summary)};
 
 /* ---------- Screens and menu ---------- */
 function show(name){
@@ -52,7 +57,8 @@ function show(name){
   if(name==='guideScreen'){$('guideSlot').append(guidePanel)}
   else if(guidePanel.parentElement!==inGame){inGame.append(guidePanel)}
   $('playBtn').textContent=hist.length&&!over?'Resume Game':'Play Game';
-  closeMenu();window.scrollTo(0,0)}
+  closeMenu();window.scrollTo(0,0);
+  if(name==='gameScreen')render()}   /* [1.2.0] */
 
 function setMenu(on){
   $('gameMenu').classList.toggle('open',on);
@@ -70,14 +76,17 @@ function render(){
   LM=legal(cur);
   const ch=inCheck(cur),last=hist.length?hist[hist.length-1].m:null,
         tg=sel!==null?LM.filter(m=>m.f===sel):[],n=cname(cur.t);
-  let msg,result='draw';over=true;   /* [1.1.0] result: 'w', 'b' or 'draw' */
+  let msg,result='draw',end=null;over=true;   /* result: 'w', 'b' or 'draw' */
   if(!LM.length){
     msg=ch?`Checkmate. ${cur.t==='w'?'Black':'White'} wins.`:'Stalemate. The game is a draw.';
-    if(ch)result=opp(cur.t)}   /* [1.1.0] */
-  else if(cur.hm>=100)msg='Draw by the 50-move rule.';
-  else if(insuff(cur))msg='Draw. Neither side has enough material to mate.';
+    end=ch?'mate':'stalemate';
+    if(ch)result=opp(cur.t)}
+  else if(cur.hm>=100){msg='Draw by the 50-move rule.';end='fifty'}
+  else if(insuff(cur)){msg='Draw. Neither side has enough material to mate.';end='insufficient'}
   else{over=false;msg=thinking?'Computer is thinking…':n+' to move'+(ch?'. You are in check.':'')}
-  if(over)Stats.gameOver(result,cpuColor());   /* [1.1.0] counts once per game */
+  if(over){
+    Stats.gameOver(result,cpuColor());   /* counts once per game */
+    summary(s=>s.show({result,cpu:cpuColor(),end,hist}))}   /* [1.2.0] */
   const st=$('gameStatus');st.textContent=msg;st.className=over?'over':'';
   const ksq=ch?cur.b.indexOf(cur.t+'K'):-1;
   for(let i=0;i<64;i++){
@@ -129,10 +138,10 @@ function doMove(m){
   const t=san(cur,m,LM),h={s:cur,m,t};
   hist.push(h);
   cur=apply(cur,m);sel=null;
-  const human=h.s.t!==cpuColor();            /* [1.1.0] */
-  Coach.onMove(h);                           /* [1.1.0] achievements + coach */
-  Stats.onMove(h,human);                     /* [1.1.0] */
-  Recognition.onMove(h,cur,human,hist);      /* [1.1.0] openings + tactics */
+  const human=h.s.t!==cpuColor();
+  Coach.onMove(h);                           /* achievements + coach */
+  Stats.onMove(h,human);
+  Recognition.onMove(h,cur,human,hist);      /* openings + tactics */
   render();maybeCpu()}
 
 function maybeCpu(){
@@ -147,8 +156,9 @@ function reset(){
   cur=start();hist=[];sel=null;info=null;pendingPromo=null;thinking=false;
   $('promo').classList.remove('on');
   flipped=cpuColor()==='w';
-  Stats.newGame();Recognition.newGame();     /* [1.1.0] */
-  Coach.welcome();                           /* [1.1.0] */
+  Stats.newGame();Recognition.newGame();
+  summary(s=>s.newGame());                   /* [1.2.0] */
+  Coach.welcome();
   render();maybeCpu()}
 
 /* ---------- Button wiring ---------- */
@@ -169,12 +179,13 @@ $('flipBoard').onclick=()=>{closeMenu();flipped=!flipped;render()};
 $('undoMove').onclick=()=>{
   closeMenu();
   if(thinking||!hist.length)return;
-  Stats.undoEnd();                           /* [1.1.0] take back a counted result */
+  Stats.undoEnd();                           /* take back a counted result */
+  summary(s=>s.close());                     /* [1.2.0] */
   pendingPromo=null;$('promo').classList.remove('on');
   cur=hist.pop().s;
   if(cpuColor()&&cpuTurn()&&hist.length)cur=hist.pop().s;
-  Recognition.truncate(hist);                /* [1.1.0] */
-  sel=null;Coach.undone();render();maybeCpu()};   /* [1.1.0] */
+  Recognition.truncate(hist);
+  sel=null;Coach.undone();render();maybeCpu()};
 $('openSettings').onclick=()=>{closeMenu();$('settingsDialog').showModal()};
 $('returnMainMenu').onclick=()=>show('mainMenu');
 $('opponent').onchange=()=>reset();
@@ -190,7 +201,7 @@ fsBtn.onclick=()=>{
   if(!document.body.classList.contains('fs')){
     setFs(true);
     const req=root.requestFullscreen||root.webkitRequestFullscreen;
-    const blocked=()=>Notify.alert({icon:'\u2139\uFE0F',title:'Full screen is limited here',msg:'This view cannot hide the status bar. Open the page in your phone browser for true full screen.'});   /* [1.1.0] */
+    const blocked=()=>Notify.alert({icon:'\u2139\uFE0F',title:'Full screen is limited here',msg:'This view cannot hide the status bar. Open the page in your phone browser for true full screen.'});
     if(req)try{Promise.resolve(req.call(root)).catch(blocked)}catch(e){blocked()}else blocked();
   }else{
     setFs(false);
