@@ -1,0 +1,13 @@
+{
+  "name": "Pocket GBA Player",
+  "short_name": "GBA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1b2e",
+  "theme_color": "#4b3f9e",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
