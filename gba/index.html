@@ -59,8 +59,9 @@ small{color:var(--mute)}
     <label class="file">BIOS (optional)<input id="bios" type="file" accept=".bin,.gba"></label>
     <button class="act" id="pause">Pause</button>
   </div>
-  <button class="act" id="perf">Performance mode: Off</button>
   <div id="status">Loading emulator core…</div>
+  <button class="act" id="dbg">Debug info: Off</button>
+  <pre id="debug" hidden style="margin:0;color:var(--mute);font-size:.8rem;white-space:pre-wrap"></pre>
   <small>Keys: arrows, Z = B, X = A, A = L, S = R, Enter = Start, Backspace = Select. Your files stay on your device.</small>
 </div>
 </main>
@@ -85,21 +86,24 @@ try {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 
-const PERF = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, showFpsCounter: true, audioSync: true };
-const NORMAL = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, showFpsCounter: true, audioSync: true };
-let perfOn = false;
-try { perfOn = localStorage.getItem("gba-perf") === "1"; } catch (e) {}
-const perfBtn = document.getElementById("perf");
-function applyPerf() {
-  perfBtn.textContent = "Performance mode: " + (perfOn ? "On" : "Off");
-  if (mgba) mgba.setCoreSettings(perfOn ? PERF : NORMAL);
-}
-applyPerf();
-perfBtn.addEventListener("click", () => {
-  perfOn = !perfOn;
-  try { localStorage.setItem("gba-perf", perfOn ? "1" : "0"); } catch (e) {}
-  applyPerf();
-});
+const SETTINGS = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false, audioSync: true };
+const dbgBtn = document.getElementById("dbg"), dbgBox = document.getElementById("debug");
+let dbgOn = false, frames = 0, last = performance.now(), pageFps = 0;
+(function tick(t) { frames++; if (t - last >= 1000) { pageFps = Math.round(frames * 1000 / (t - last)); frames = 0; last = t; } requestAnimationFrame(tick); })(performance.now());
+setInterval(() => {
+  if (!dbgOn) return;
+  const c = mgba && mgba.SDL2 && mgba.SDL2.audioContext;
+  dbgBox.textContent = [
+    "Page refresh: " + pageFps + " fps",
+    "Audio: " + (c ? c.state + " @ " + c.sampleRate + " Hz" : "not started"),
+    "Settings: " + JSON.stringify(SETTINGS),
+    "Isolated: " + self.crossOriginIsolated,
+    "CPU cores: " + navigator.hardwareConcurrency
+  ].join("\n");
+}, 500);
+dbgBtn.addEventListener("click", () => { dbgOn = !dbgOn; dbgBtn.textContent = "Debug info: " + (dbgOn ? "On" : "Off"); dbgBox.hidden = !dbgOn; });
+function applySettings() { if (mgba) mgba.setCoreSettings(SETTINGS); }
+applySettings();
 
 const press = (b, on) => mgba && (on ? mgba.buttonPress(b) : mgba.buttonUnpress(b));
 document.querySelectorAll("[data-b]").forEach(el => {
@@ -124,9 +128,8 @@ document.getElementById("rom").addEventListener("change", async e => {
     status("Loading " + f.name + "…");
     mgba.uploadRom(f, () => {
       mgba.loadGame("/data/games/" + f.name);
-      applyPerf();
-     status("Playing " + f.name);
-setTimeout(() => { const s = mgba.SDL2; const c = s && s.audioContext; status("Playing " + f.name + " | SDL2: " + (s ? "yes" : "no") + " | audio: " + (c ? c.state + " @ " + c.sampleRate + " Hz" : "none")); }, 2000);
+      applySettings();
+      status("Playing " + f.name);
     });
   } catch (err) {
     console.error(err);
