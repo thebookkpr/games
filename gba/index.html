@@ -61,8 +61,8 @@ small{color:var(--mute)}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script type="module">
-// mGBA (WebAssembly). Needs cross-origin isolation headers: see vercel.json.
-const CORE_URL = "https://cdn.jsdelivr.net/npm/@thenick775/mgba-wasm@2.4.1/dist/mgba.js";
+// mGBA (WebAssembly), served from the same folder as this page (mgba.js + mgba.wasm).
+const CORE_URL = "./mgba.js";
 const status = t => document.getElementById("status").textContent = t;
 const keys = {ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",z:"b",x:"a",a:"l",s:"r",Enter:"start",Backspace:"select"};
 let mgba = null, paused = false;
