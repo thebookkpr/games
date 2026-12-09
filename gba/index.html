@@ -85,7 +85,7 @@ try {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 
-const PERF = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, showFpsCounter: true };
+const PERF = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, showFpsCounter: true, audioSync: true };
 const NORMAL = { frameSkip: 0, audioBufferSize: 1024, audioSampleRate: 48000, rewindEnable: true, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false };
 let perfOn = false;
 try { perfOn = localStorage.getItem("gba-perf") === "1"; } catch (e) {}
