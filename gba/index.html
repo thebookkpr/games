@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket GBA Player</title>
+<style>
+:root{--bg:#1c1b2e;--shell:#4b3f9e;--shell-d:#352c75;--screen:#0d0d14;--ink:#ece9ff;--mute:#a7a2d6;--btn:#d94f6b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#14132a}}
+:root[data-theme="dark"]{--bg:#14132a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif}
+body{min-height:100%;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:520px}
+h1{font-size:1.25rem;margin:4px 0 12px;font-weight:700}
+.shell{background:var(--shell);border-radius:22px 22px 60px 22px;padding:18px;box-shadow:inset 0 -6px 0 var(--shell-d)}
+.bezel{background:#23204a;border-radius:10px;padding:12px}
+canvas{display:block;width:100%;aspect-ratio:3/2;background:var(--screen);image-rendering:pixelated;border-radius:4px}
+.pad{display:flex;justify-content:space-between;align-items:center;margin:18px 6px 6px}
+.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px}
+.ab{display:flex;gap:14px;transform:rotate(-18deg)}
+button.k{border:0;color:var(--ink);background:var(--shell-d);border-radius:8px;font:inherit;font-weight:700;touch-action:none;user-select:none}
+button.k:active{filter:brightness(1.4)}
+button.round{width:56px;height:56px;border-radius:50%;background:var(--btn)}
+.mid{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.mid button{padding:6px 14px;font-size:.8rem}
+.tools{margin-top:16px;display:grid;gap:10px}
+label.file,button.act{display:block;background:var(--ink);color:#25215a;padding:12px;border-radius:10px;text-align:center;font-weight:700;cursor:pointer;border:0;font-size:1rem}
+input[type=file]{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#status{color:var(--mute);font-size:.9rem;min-height:2.6em}
+small{color:var(--mute)}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pocket GBA Player</h1>
+<div class="shell">
+  <div class="bezel"><canvas id="screen" width="240" height="160"></canvas></div>
+  <div class="pad">
+    <div class="dpad">
+      <span></span><button class="k" data-b="up">▲</button><span></span>
+      <button class="k" data-b="left">◀</button><span></span><button class="k" data-b="right">▶</button>
+      <span></span><button class="k" data-b="down">▼</button><span></span>
+    </div>
+    <div class="ab"><button class="k round" data-b="b">B</button><button class="k round" data-b="a">A</button></div>
+  </div>
+  <div class="mid"><button class="k" data-b="l">L</button><button class="k" data-b="select">Select</button><button class="k" data-b="start">Start</button><button class="k" data-b="r">R</button></div>
+</div>
+<div class="tools">
+  <label class="file">Load a game (.gba)<input id="rom" type="file" accept=".gba,.zip"></label>
+  <div class="row">
+    <label class="file">BIOS (optional)<input id="bios" type="file" accept=".bin,.gba"></label>
+    <button class="act" id="pause">Pause</button>
+  </div>
+  <div id="status">Loading emulator core…</div>
+  <small>Keys: arrows, Z = B, X = A, A = L, S = R, Enter = Start, Backspace = Select. Your files stay on your device.</small>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module">
+// mGBA (WebAssembly). Needs cross-origin isolation headers: see vercel.json.
+const CORE_URL = "https://cdn.jsdelivr.net/npm/@thenick775/mgba-wasm@2.4.1/dist/mgba.js";
+const status = t => document.getElementById("status").textContent = t;
+const keys = {ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",z:"b",x:"a",a:"l",s:"r",Enter:"start",Backspace:"select"};
+let mgba = null, paused = false;
+
+try {
+  if (!self.crossOriginIsolated) status("Warning: this page is not cross-origin isolated, so the core will probably fail. Host it with the vercel.json headers.");
+  const mod = await import(CORE_URL);
+  mgba = await (mod.default || mod)({ canvas: document.getElementById("screen") });
+  await mgba.FSInit();
+  status("Ready. Load a .gba game (or a .zip with one inside).");
+} catch (e) {
+  console.error(e);
+  status("Could not load the emulator core: " + e.message);
+}
+
+const press = (b, on) => mgba && (on ? mgba.buttonPress(b) : mgba.buttonUnpress(b));
+document.querySelectorAll("[data-b]").forEach(el => {
+  const b = el.dataset.b;
+  el.addEventListener("pointerdown", e => { e.preventDefault(); press(b, true); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => el.addEventListener(ev, () => press(b, false)));
+});
+addEventListener("keydown", e => { const b = keys[e.key]; if (b) { e.preventDefault(); press(b, true); } });
+addEventListener("keyup", e => { const b = keys[e.key]; if (b) press(b, false); });
+
+document.getElementById("rom").addEventListener("change", async e => {
+  let f = e.target.files[0];
+  if (!f || !mgba) return;
+  try {
+    if (/\.zip$/i.test(f.name)) {
+      status("Unzipping " + f.name + "…");
+      const zip = await JSZip.loadAsync(f);
+      const entry = Object.values(zip.files).find(z => !z.dir && /\.(gba|agb|bin)$/i.test(z.name));
+      if (!entry) { status("No .gba file found inside that zip."); return; }
+      f = new File([await entry.async("blob")], entry.name.split("/").pop());
+    }
+    status("Loading " + f.name + "…");
+    mgba.uploadRom(f, () => {
+      mgba.loadGame("/data/games/" + f.name);
+      status("Playing " + f.name);
+    });
+  } catch (err) {
+    console.error(err);
+    status("Could not start that game: " + err.message);
+  }
+});
+document.getElementById("bios").addEventListener("change", e => {
+  if (e.target.files[0]) status("BIOS chosen. mGBA's built-in fallback is used by default; this slot is a placeholder.");
+});
+document.getElementById("pause").addEventListener("click", e => {
+  if (!mgba) return;
+  paused = !paused;
+  paused ? mgba.pauseGame() : mgba.resumeGame();
+  e.target.textContent = paused ? "Resume" : "Pause";
+});
+</script>
+</body>
+</html>
