@@ -125,7 +125,7 @@ document.getElementById("rom").addEventListener("change", async e => {
     mgba.uploadRom(f, () => {
       mgba.loadGame("/data/games/" + f.name);
       applyPerf();
-      status("Playing " + f.name);
+      status("Playing " + f.name + " | audio: " + (mgba.SDL2?.audioContext?.state) + " @ " + (mgba.SDL2?.audioContext?.sampleRate) + " Hz");
     });
   } catch (err) {
     console.error(err);
