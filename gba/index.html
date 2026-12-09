@@ -86,7 +86,7 @@ try {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 
-const SETTINGS = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false, audioSync: true };
+const SETTINGS = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false, audioSync: true, threadedVideo: true };
 const dbgBtn = document.getElementById("dbg"), dbgBox = document.getElementById("debug");
 let dbgOn = false, frames = 0, last = performance.now(), pageFps = 0;
 (function tick(t) { frames++; if (t - last >= 1000) { pageFps = Math.round(frames * 1000 / (t - last)); frames = 0; last = t; } requestAnimationFrame(tick); })(performance.now());
