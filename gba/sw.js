@@ -1,5 +1,5 @@
 // Offline cache for the GBA player. Bump VERSION after changing any cached file.
-const VERSION = "gba-player-v14";
+const VERSION = "gba-player-v15";
 const JSZIP = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
 const FILES = ["./", "./index.html", "./mgba.js", "./mgba.wasm", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", JSZIP];
 
