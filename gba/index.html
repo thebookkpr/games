@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pocket GBA Player</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#4b3f9e">
 <style>
 :root{--bg:#1c1b2e;--shell:#4b3f9e;--shell-d:#352c75;--screen:#0d0d14;--ink:#ece9ff;--mute:#a7a2d6;--btn:#d94f6b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -59,7 +63,7 @@ small{color:var(--mute)}
   <small>Keys: arrows, Z = B, X = A, A = L, S = R, Enter = Start, Backspace = Select. Your files stay on your device.</small>
 </div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
 <script type="module">
 // mGBA (WebAssembly), served from the same folder as this page (mgba.js + mgba.wasm).
 const CORE_URL = "./mgba.js";
@@ -77,6 +81,8 @@ try {
   console.error(e);
   status("Could not load the emulator core: " + e.message);
 }
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 
 const press = (b, on) => mgba && (on ? mgba.buttonPress(b) : mgba.buttonUnpress(b));
 document.querySelectorAll("[data-b]").forEach(el => {
