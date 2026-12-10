@@ -2,14 +2,16 @@
 <!--
   PROJECT: Chess: Learn While You Play
   FILE: index.html
-  VERSION: 1.4.0
+  VERSION: 1.5.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/
   ALSO LIVE: https://games-gules-three.vercel.app/chess/
+  ALSO LIVE (main): https://games-live.onrender.com/chess/
+  TEST (chess-update): https://games-test-isvi.onrender.com/chess/
   NOTES: Markup only. Styles live in /css, scripts live in /js.
          CSS load order: variables, base, menu, board, guide, coach,
-         achievements, toast, modal, summary, layout. layout.css loads last
-         because it overrides rules from the other files.
+         achievements, toast, modal, summary, statsview, layout. layout.css
+         loads last because it overrides rules from the other files.
          Script load order is listed in the SCRIPTS block below. The order
          matters: each file may use only the files above it at load time.
          Offline support: js/offline.js registers sw.js (in this folder).
@@ -25,6 +27,8 @@
            menu.css to modal.css.
     1.4.0  Added the end-of-game summary: css/summary.css and
            js/systems/summary.js.
+    1.5.0  Added the statistics screen: Statistics button on the main
+           menu, css/statsview.css and js/systems/statsview.js.
 -->
 <html lang="en">
 <head>
@@ -51,6 +55,7 @@
 <link rel="stylesheet" href="css/toast.css">
 <link rel="stylesheet" href="css/modal.css">
 <link rel="stylesheet" href="css/summary.css">
+<link rel="stylesheet" href="css/statsview.css">
 <link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
@@ -62,6 +67,7 @@
     <p>Learn While You Play</p>
     <button class="btn primary" id="playBtn">Play Game</button>
     <button class="btn primary" id="guideBtn">Chess Guide</button>
+    <button class="btn primary" id="statsBtn">Statistics</button>
     <button class="btn primary" id="settingsBtn">Settings</button>
     <button class="btn primary" id="aboutBtn">About</button>
   </div>
@@ -178,8 +184,9 @@
 <script src="js/analysis/recognition.js"></script>
 <script src="js/analysis/lessons.js"></script>
 
-<!-- End-of-game summary -->
+<!-- End-of-game summary and statistics screen -->
 <script src="js/systems/summary.js"></script>
+<script src="js/systems/statsview.js"></script>
 
 <!-- Coach (coach-core first: the others register with it at load) -->
 <script src="js/coach/coach-core.js"></script>
