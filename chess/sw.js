@@ -1,15 +1,17 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.3.3
+  VERSION: 1.4.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
   ALSO LIVE: https://games-gules-three.vercel.app/chess/sw.js
+  ALSO LIVE (main): https://games-live.onrender.com/chess/sw.js
+  TEST (chess-update): https://games-test-isvi.onrender.com/chess/sw.js
   NOTES: Offline support. Saves every game file on first visit,
          then serves them from the device when there is no network.
          Must stay in the chess root folder so it covers the whole game.
          To push an update to players, change CACHE (for example
-         chess-v1.3.1) whenever any other file changes.
+         chess-v1.4.1) whenever any other file changes.
          When a file is added, moved or removed, update FILES to match.
          A wrong path does not stop the install, but that file will not
          work offline.
@@ -27,13 +29,12 @@
            CACHE bumped to chess-v1.1.1.
     1.2.0  Added css/summary.css and js/systems/summary.js. Activate now
            removes only older chess caches. CACHE bumped to chess-v1.2.0.
-    1.2.1  Queen checkmate example added to rules-data.js.
-           CACHE bumped to chess-v1.2.1.
-    1.3.0  Queen Mate page and larger guide diagrams.
-           CACHE bumped to chess-v1.3.0.
+    1.3.x  Cache numbers raised during testing. No file list changes.
+    1.4.0  Added css/statsview.css and js/systems/statsview.js.
+           CACHE bumped to chess-v1.4.0.
 */
 
-const CACHE='chess-v1.3.1';
+const CACHE='chess-v1.4.0';
 
 const FILES=[
   './',
@@ -51,6 +52,7 @@ const FILES=[
   'css/toast.css',
   'css/modal.css',
   'css/summary.css',
+  'css/statsview.css',
   'css/layout.css',
 
   /* Systems and achievements */
@@ -58,6 +60,7 @@ const FILES=[
   'js/systems/notifications.js',
   'js/systems/stats.js',
   'js/systems/summary.js',
+  'js/systems/statsview.js',
   'js/achievements/achievements-data.js',
   'js/achievements/achievements.js',
 
