@@ -1,10 +1,12 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/systems/stats.js
-  VERSION: 1.0.0
+  VERSION: 1.1.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/systems/stats.js
-  ALSO LIVE: https://games-86ce.netlify.app/chess/js/systems/stats.js
+  ALSO LIVE: https://games-gules-three.vercel.app/chess/js/systems/stats.js
+  ALSO LIVE (main): https://games-live.onrender.com/chess/js/systems/stats.js
+  TEST (chess-update): https://games-test-isvi.onrender.com/chess/js/systems/stats.js
   NOTES: Player statistics, saved between visits with Store.
          Calls:
            Stats.onMove(h, human)       count one finished move (h = {s,m,t})
@@ -22,27 +24,29 @@
                                          count only against the computer;
                                          two-player games add to played and
                                          draws only.
-           checks, mates, castles,       a human player's moves only. A
-           promotions                    checkmate also counts as a check.
+           captures, checks, mates,      a human player's moves only. A
+           castles, promotions           checkmate also counts as a check.
            achievements                  read live from Ach.count(), so
                                          Stats.reset() does not erase it.
          Moves that are later undone stay counted.
+         Games and moves played before 1.1.0 have no capture count.
          Needs at load time: Store (storage.js).
          Needs when called: Ach (achievements.js), only for the achievements number.
-                  Load order: storage, notifications, achievements-data, achievements,
+         Load order: storage, notifications, achievements-data, achievements,
                      stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, lessons, coach-core, coach-messages,
-                     coach-data, coach-events, coach-openings, coach-tactics,
-                     app, offline.
+                     recognition, lessons, summary, coach-core,
+                     coach-messages, coach-data, coach-events,
+                     coach-openings, coach-tactics, app, offline.
   VERSION HISTORY:
     1.0.0  First release: move counts, game results, undo of a result, reset.
+    1.1.0  Counts captures (a human player's captures, en passant included).
 */
 
 /* ---------- Statistics ---------- */
 const Stats=(()=>{
   const KEY='stats';
-  const BLANK={played:0,wins:0,losses:0,draws:0,checks:0,mates:0,castles:0,promotions:0};
+  const BLANK={played:0,wins:0,losses:0,draws:0,captures:0,checks:0,mates:0,castles:0,promotions:0};
   let s={...BLANK,...Store.load(KEY,{})};
   let counted=false,last=null;
   const save=()=>Store.save(KEY,s);
@@ -54,6 +58,7 @@ const Stats=(()=>{
     if(h.t.endsWith('+')||h.t.endsWith('#'))s.checks++;
     if(h.t.endsWith('#'))s.mates++;
     if(m.ca)s.castles++;
+    if(m.x)s.captures++;
     if(m.p)s.promotions++;
     save()}
 
