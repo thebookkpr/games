@@ -1,10 +1,12 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/app.js
-  VERSION: 1.2.0
+  VERSION: 1.3.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/app.js
   ALSO LIVE: https://games-gules-three.vercel.app/chess/js/app.js
+  ALSO LIVE (main): https://games-live.onrender.com/chess/js/app.js
+  TEST (chess-update): https://games-test-isvi.onrender.com/chess/js/app.js
   NOTES: Game state, board squares, screens and menus, board play,
          button wiring, full screen, guide click handlers, and startup.
          Loads last (before offline.js) because it uses every other file.
@@ -14,13 +16,14 @@
            Stats.onMove, gameOver, undoEnd, newGame    (stats.js)
            Recognition.onMove, truncate, newGame       (recognition.js)
            Summary.show, close, newGame                (summary.js)
+           StatsView.show                              (statsview.js)
          Achievement checks happen inside Coach.onMove, not here.
          The old coach.js is retired: its toasts, achievements and move
          rules now live in notifications.js, achievements/ and coach/.
          Load order: storage, notifications, achievements-data, achievements,
                      stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, lessons, summary, coach-core,
+                     recognition, lessons, summary, statsview, coach-core,
                      coach-messages, coach-data, coach-events,
                      coach-openings, coach-tactics, app, offline.
   VERSION HISTORY:
@@ -29,6 +32,7 @@
            doMove, render, reset, undo and full screen updated.
     1.2.0  Wired to the end-of-game summary. render, show, reset and
            undo updated.
+    1.3.0  Statistics button on the main menu opens StatsView.
 */
 
 /* ---------- State ---------- */
@@ -47,7 +51,7 @@ for(let i=0;i<64;i++){
 const cpuColor=()=>{const m=$('opponent').value;return m==='w'?'b':m==='b'?'w':null};
 const cpuTurn=()=>cpuColor()===cur.t;
 const cname=c=>c==='w'?'White':'Black';
-/* [1.2.0] the game still runs if summary.js is missing */
+/* the game still runs if summary.js is missing */
 const summary=fn=>{if(typeof Summary!=='undefined')fn(Summary)};
 
 /* ---------- Screens and menu ---------- */
@@ -58,7 +62,7 @@ function show(name){
   else if(guidePanel.parentElement!==inGame){inGame.append(guidePanel)}
   $('playBtn').textContent=hist.length&&!over?'Resume Game':'Play Game';
   closeMenu();window.scrollTo(0,0);
-  if(name==='gameScreen')render()}   /* [1.2.0] */
+  if(name==='gameScreen')render()}
 
 function setMenu(on){
   $('gameMenu').classList.toggle('open',on);
@@ -86,7 +90,7 @@ function render(){
   else{over=false;msg=thinking?'Computer is thinking…':n+' to move'+(ch?'. You are in check.':'')}
   if(over){
     Stats.gameOver(result,cpuColor());   /* counts once per game */
-    summary(s=>s.show({result,cpu:cpuColor(),end,hist}))}   /* [1.2.0] */
+    summary(s=>s.show({result,cpu:cpuColor(),end,hist}))}
   const st=$('gameStatus');st.textContent=msg;st.className=over?'over':'';
   const ksq=ch?cur.b.indexOf(cur.t+'K'):-1;
   for(let i=0;i<64;i++){
@@ -157,7 +161,7 @@ function reset(){
   $('promo').classList.remove('on');
   flipped=cpuColor()==='w';
   Stats.newGame();Recognition.newGame();
-  summary(s=>s.newGame());                   /* [1.2.0] */
+  summary(s=>s.newGame());
   Coach.welcome();
   render();maybeCpu()}
 
@@ -167,6 +171,9 @@ $('guideBtn').onclick=()=>show('guideScreen');
 $('guideBack').onclick=()=>show('mainMenu');
 $('settingsBtn').onclick=()=>$('settingsDialog').showModal();
 $('aboutBtn').onclick=()=>$('aboutDialog').showModal();
+/* [1.3.0] safe if the button or statsview.js is missing */
+const statsBtn=$('statsBtn');
+if(statsBtn)statsBtn.onclick=()=>{if(typeof StatsView!=='undefined')StatsView.show()};
 $('closeSettings').onclick=()=>$('settingsDialog').close();
 $('closeAbout').onclick=()=>$('aboutDialog').close();
 $('menuToggle').onclick=()=>setMenu(!$('gameMenu').classList.contains('open'));
@@ -180,7 +187,7 @@ $('undoMove').onclick=()=>{
   closeMenu();
   if(thinking||!hist.length)return;
   Stats.undoEnd();                           /* take back a counted result */
-  summary(s=>s.close());                     /* [1.2.0] */
+  summary(s=>s.close());
   pendingPromo=null;$('promo').classList.remove('on');
   cur=hist.pop().s;
   if(cpuColor()&&cpuTurn()&&hist.length)cur=hist.pop().s;
