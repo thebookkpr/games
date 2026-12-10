@@ -1,7 +1,7 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.3.2
+  VERSION: 1.3.3
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
   ALSO LIVE: https://games-gules-three.vercel.app/chess/sw.js
