@@ -1,7 +1,7 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: sw.js
-  VERSION: 1.3.0
+  VERSION: 1.3.1
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/sw.js
   ALSO LIVE: https://games-gules-three.vercel.app/chess/sw.js
@@ -33,7 +33,7 @@
            CACHE bumped to chess-v1.3.0.
 */
 
-const CACHE='chess-v1.3.0';
+const CACHE='chess-v1.3.1';
 
 const FILES=[
   './',
