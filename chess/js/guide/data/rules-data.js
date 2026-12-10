@@ -1,13 +1,15 @@
 /*
   PROJECT: Chess: Learn While You Play
   FILE: js/guide/data/rules-data.js
-  VERSION: 1.1.0
+  VERSION: 1.2.0
   PART: 1 of 1
   LOCATION: https://thebookkpr.github.io/games/chess/js/guide/data/rules-data.js
-  ALSO LIVE: https://games-86ce.netlify.app/chess/js/guide/data/rules-data.js
+  ALSO LIVE: https://games-gules-three.vercel.app/chess/js/guide/data/rules-data.js
   NOTES: Data only. Rule lessons (RULE_DEFS) and the finished page list (RULES).
-         RULES is built at load time using ruleHTML() and si() from guide.js
-         and start() from engine.js, so this file must load after both.
+         RULES is built at load time using ruleHTML(), si(), boardFrom() and
+         miniHTML() from guide.js and start() from engine.js, so this file
+         must load after both.
+         A rule may have "extra": a second diagram {pos, marks, cap}.
          Rule keys used by analysis/lessons.js to link to a page:
            basics, check, checkmate, castling, promotion, enpassant, draw,
            stalemate, opening, endgames
@@ -15,12 +17,13 @@
          Load order: storage, notifications, achievements-data, achievements,
                      stats, engine, ai, guide, pieces-data, rules-data,
                      openings-data, tactics-data, openings, tactics,
-                     recognition, lessons, coach-core, coach-messages,
-                     coach-data, coach-events, coach-openings, coach-tactics,
-                     app, offline.
+                     recognition, lessons, summary, coach-core,
+                     coach-messages, coach-data, coach-events,
+                     coach-openings, coach-tactics, app, offline.
   VERSION HISTORY:
     1.0.0  First release as a website.
     1.1.0  Moved to js/guide/data/. Header updated. No content changes.
+    1.2.0  Added a queen checkmate example.
 */
 
 /* ---------- Rule lessons ---------- */
@@ -35,6 +38,8 @@ const RULE_DEFS=[
  def:'Checkmate is a check with no escape. The game ends at once and the side that is checkmated loses.',
  pos:{g8:'bK',f7:'bP',g7:'bP',h7:'bP',d8:'wR',g1:'wK'},marks:{g8:'chk',d8:'hl'},
  cap:'Back-rank mate: the rook checks along the top row and the king is boxed in by its own pawns.',
+ extra:{pos:{e8:'bK',e7:'wQ',e6:'wK'},marks:{e8:'chk',e7:'hl'},
+  cap:'Queen mate: the queen checks from right beside the king and covers its escape squares. Her own king protects her, so she cannot be captured.'},
  mistakes:['Giving checks with no plan and letting the king escape.','Leaving your own king with no flight square.','Missing a mate in one for yourself or your opponent.'],
  advice:['Give your king room by moving a pawn in front of it.','Look at checks first, then captures, then threats.']},
 {k:'castling',name:'Castling',
@@ -82,6 +87,14 @@ const RULE_DEFS=[
  advice:['Bring your king toward the center.','Create a passed pawn and support it with your king.','Place rooks behind passed pawns.']}
 ];
 
+/* ---------- Second diagram, placed above "Common mistakes" ---------- */
+function rulePage(r){
+  const html=ruleHTML(r),x=r.extra;
+  if(!x)return html;
+  const mk={};for(const[k,v]of Object.entries(x.marks))mk[si(k)]=v;
+  const d=`<div class="guideDiagram">${miniHTML(boardFrom(x.pos),mk)}<small>${x.cap}</small></div>`;
+  return html.replace('<h3>Common mistakes</h3>',d+'<h3>Common mistakes</h3>')}
+
 /* ---------- Finished rule pages (Goal & Setup first, then each lesson) ---------- */
 const RULES=[
 {k:'basics',name:'Goal & Setup',html:`<h2>Goal &amp; Setup</h2>
@@ -89,5 +102,5 @@ const RULES=[
 <h3>The setup</h3><p>White is at the bottom and always moves first. Each player has a light square in their right-hand corner. The queen starts on her own color: the white queen on light d1, the black queen on dark d8. The back row, from the corner, is rook, knight, bishop, queen, king, bishop, knight, rook, with eight pawns in front.</p>
 <h3>Piece values</h3><p>Pawn 1, Knight 3, Bishop 3, Rook 5, Queen 9. Use these to judge whether a trade is good for you.</p>
 <h3>Capturing</h3><p>You capture by moving onto an enemy piece's square. The captured piece is removed. Pawns are the only pieces that capture differently from how they move.</p>`},
-...RULE_DEFS.map(r=>({k:r.k,name:r.name,html:ruleHTML(r)}))
+...RULE_DEFS.map(r=>({k:r.k,name:r.name,html:rulePage(r)}))
 ];

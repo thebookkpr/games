@@ -77,7 +77,7 @@ function renderGuide(){
     gc.innerHTML=pieceGuide(gPiece)}
   else if(gTab==='rules'){
     nav.innerHTML=RULES.map(r=>`<button type="button" data-r="${r.k}" class="${r.k===gRule?'on':''}">${r.name}</button>`).join('');
-    gc.innerHTML=RULES.find(r=>r.k===gRule).html}
+        gc.innerHTML=(RULES.find(r=>r.k===gRule)||RULES[0]).html}
   else renderMoves()}
 
 /* ---------- Move history ---------- */
