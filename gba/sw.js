@@ -1,12 +1,11 @@
 // Offline cache for the GBA player. Bump VERSION after changing any cached file.
-const VERSION = "gba-player-v17";
-const JSZIP = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const FILES = ["./", "./index.html", "./mgba.js", "./mgba.wasm", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", JSZIP];
+const VERSION = "gba-player-v18";
+const FILES = ["./", "./index.html", "./mgba.js", "./mgba.wasm", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./jszip.min.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(VERSION)
-      .then(c => Promise.all(FILES.map(u => c.add(u).catch(() => {}))))
+      .then(c => c.addAll(FILES.map(u => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -23,7 +22,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok && (new URL(e.request.url).origin === location.origin || e.request.url === JSZIP)) {
+      if (res.ok && new URL(e.request.url).origin === location.origin) {
         const copy = res.clone();
         caches.open(VERSION).then(c => c.put(e.request, copy));
       }
