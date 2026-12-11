@@ -61,7 +61,7 @@ small{color:var(--mute)}
   </div>
   <div id="status">Loading emulator core…</div>
   <button class="act" id="dbg">Debug info: Off</button>
-  <pre id="debug" hidden style="margin:0;min-width:0;color:var(--mute);font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+    <pre id="debug" hidden style="margin:0;min-width:0;color:var(--mute);font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere"></pre>
   <small>Keys: arrows, Z = B, X = A, A = L, S = R, Enter = Start, Backspace = Select. Your files stay on your device.</small>
 </div>
 </main>
@@ -86,7 +86,7 @@ try {
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 
-const SETTINGS = { frameSkip: 1, audioBufferSize: 4096, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false, audioSync: true };
+const SETTINGS = { frameSkip: 2, audioBufferSize: 8192, audioSampleRate: 48000, rewindEnable: false, autoSaveStateEnable: true, restoreAutoSaveStateOnLoad: true, showFpsCounter: false, audioSync: true, threadedVideo: true };
 const dbgBtn = document.getElementById("dbg"), dbgBox = document.getElementById("debug");
 let dbgOn = false, frames = 0, last = performance.now(), pageFps = 0;
 (function tick(t) { frames++; if (t - last >= 1000) { pageFps = Math.round(frames * 1000 / (t - last)); frames = 0; last = t; } requestAnimationFrame(tick); })(performance.now());
