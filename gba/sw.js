@@ -1,5 +1,5 @@
 // Offline cache for the GBA player. Bump VERSION after changing any cached file.
-const VERSION = "gba-player-v18";
+const VERSION = "gba-player-v19";
 const FILES = ["./", "./index.html", "./mgba.js", "./mgba.wasm", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./jszip.min.js"];
 
 self.addEventListener("install", e => {
